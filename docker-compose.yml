@@ -3,12 +3,9 @@ services:
     image: postgres:16-alpine
     container_name: paperflow-db
     restart: unless-stopped
-    environment:
-      POSTGRES_USER: paperflow
-      POSTGRES_PASSWORD: paperflow
-      POSTGRES_DB: paperflow
+    env_file: .env
     ports:
-      - "5433:5432"
+      - "${POSTGRES_PORT}:5432"
     volumes:
       - paperflow_pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -21,11 +18,9 @@ services:
     build: .
     container_name: paperflow-api
     restart: unless-stopped
+    env_file: .env
     ports:
-      - "3000:3000"
-    environment:
-      PORT: 3000
-      DATABASE_URL: postgresql://paperflow:paperflow@postgres:5432/paperflow?schema=public
+      - "${PORT}:${PORT}"
     depends_on:
       postgres:
         condition: service_healthy

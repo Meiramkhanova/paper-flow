@@ -10,11 +10,15 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
+    "db:seed": "tsx src/prisma/seed.ts",
     "db:up": "docker compose up -d --build",
     "db:down": "docker compose down",
     "docker:up": "docker compose up --build",
     "docker:up:detached": "docker compose up -d --build",
     "docker:down": "docker compose down"
+  },
+  "prisma": {
+    "seed": "tsx src/prisma/seed.ts"
   },
   "keywords": [
     "paperflow",

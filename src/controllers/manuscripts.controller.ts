@@ -1,5 +1,5 @@
-import { NextFunction, Request, Response } from 'express';
-import * as manuscriptsService from '../services/manuscripts.service';
+import { NextFunction, Request, Response } from "express";
+import * as manuscriptsService from "../services/manuscripts.service";
 
 export async function list(req: Request, res: Response, next: NextFunction) {
   try {
@@ -59,7 +59,11 @@ export async function remove(req: Request, res: Response, next: NextFunction) {
   }
 }
 
-export async function listSubmissions(req: Request, res: Response, next: NextFunction) {
+export async function listSubmissions(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     const id = Number(req.params.id);
     const data = await manuscriptsService.getSubmissionsByManuscript(id);

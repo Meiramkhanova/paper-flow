@@ -1,6 +1,6 @@
-import { NextFunction, Request, Response } from 'express';
-import * as journalsService from '../services/journals.service';
-import * as requirementsService from '../services/requirements.service';
+import { NextFunction, Request, Response } from "express";
+import * as journalsService from "../services/journals.service";
+import * as requirementsService from "../services/requirements.service";
 
 export async function list(req: Request, res: Response, next: NextFunction) {
   try {
@@ -50,7 +50,11 @@ export async function remove(req: Request, res: Response, next: NextFunction) {
   }
 }
 
-export async function listRequirements(req: Request, res: Response, next: NextFunction) {
+export async function listRequirements(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     const id = Number(req.params.id);
     const data = await journalsService.getRequirementsByJournal(id);
@@ -60,7 +64,11 @@ export async function listRequirements(req: Request, res: Response, next: NextFu
   }
 }
 
-export async function createRequirement(req: Request, res: Response, next: NextFunction) {
+export async function createRequirement(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     const id = Number(req.params.id);
     const data = await requirementsService.createRequirement(id, req.body);
@@ -70,7 +78,11 @@ export async function createRequirement(req: Request, res: Response, next: NextF
   }
 }
 
-export async function listSubmissions(req: Request, res: Response, next: NextFunction) {
+export async function listSubmissions(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     const id = Number(req.params.id);
     const data = await journalsService.getSubmissionsByJournal(id);

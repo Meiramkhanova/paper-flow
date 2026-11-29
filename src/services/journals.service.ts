@@ -1,5 +1,5 @@
-import { prisma } from '../prisma/client';
-import { NotFoundError } from '../errors/AppError';
+import { prisma } from "../prisma/client";
+import { NotFoundError } from "../errors/AppError";
 
 type JournalInput = {
   name: string;
@@ -9,12 +9,12 @@ type JournalInput = {
 };
 
 export async function listJournals() {
-  return prisma.journal.findMany({ orderBy: { id: 'asc' } });
+  return prisma.journal.findMany({ orderBy: { id: "asc" } });
 }
 
 export async function getJournalById(id: number) {
   const journal = await prisma.journal.findUnique({ where: { id } });
-  if (!journal) throw new NotFoundError('Journal', id);
+  if (!journal) throw new NotFoundError("Journal", id);
   return journal;
 }
 
@@ -36,7 +36,7 @@ export async function getRequirementsByJournal(journalId: number) {
   await getJournalById(journalId);
   return prisma.journalRequirement.findMany({
     where: { journalId },
-    orderBy: { id: 'asc' },
+    orderBy: { id: "asc" },
   });
 }
 
@@ -44,7 +44,7 @@ export async function getSubmissionsByJournal(journalId: number) {
   await getJournalById(journalId);
   return prisma.submission.findMany({
     where: { journalId },
-    orderBy: { submittedAt: 'desc' },
+    orderBy: { submittedAt: "desc" },
     include: { manuscript: true },
   });
 }

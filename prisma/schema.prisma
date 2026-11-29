@@ -17,11 +17,23 @@ enum SubmissionStatus {
   WITHDRAWN
 }
 
+model User {
+  id           Int         @id @default(autoincrement())
+  username     String      @unique
+  email        String      @unique
+  passwordHash String
+  researcher   Researcher?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
 model Researcher {
   id          Int          @id @default(autoincrement())
   fullName    String
   email       String       @unique
   institution String
+  userId      Int?         @unique
+  user        User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
   manuscripts Manuscript[]
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt

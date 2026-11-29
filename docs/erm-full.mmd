@@ -1,16 +1,25 @@
 %% PaperFlow ERM с полями — вставь в https://mermaid.live и Export PNG/SVG
 
 erDiagram
+  USER |o--o| RESEARCHER : "1:1 аккаунт"
   RESEARCHER ||--o{ MANUSCRIPT : "1:N пишет"
   MANUSCRIPT ||--o{ SUBMISSION : "1:N история"
   JOURNAL ||--o{ SUBMISSION : "1:N принимает"
   JOURNAL ||--o{ JOURNAL_REQUIREMENT : "1:N правила"
+
+  USER {
+    int id PK
+    string username UK
+    string email UK
+    string passwordHash
+  }
 
   RESEARCHER {
     int id PK
     string fullName
     string email UK
     string institution
+    int userId FK,UK
   }
 
   MANUSCRIPT {

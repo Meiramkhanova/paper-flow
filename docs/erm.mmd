@@ -1,12 +1,14 @@
 %% PaperFlow ERM — вставь в https://mermaid.live и Export PNG/SVG
 
 flowchart TB
+  U["User<br/>Пользователь"]
   R["Researcher<br/>Исследователь"]
   M["Manuscript<br/>Статья"]
   S["Submission<br/>Подача"]
   J["Journal<br/>Журнал"]
   Q["JournalRequirement<br/>Требование"]
 
+  U ---|"1 ↔ 1<br/>userId (UK)"| R
   R -->|"1 → много<br/>researcherId"| M
   M -->|"1 → много<br/>manuscriptId"| S
   J -->|"1 → много<br/>journalId"| S

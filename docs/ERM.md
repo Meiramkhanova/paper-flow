@@ -1,6 +1,6 @@
 # PaperFlow — ERM (модель данных)
 
-Простая схема базы: **5 таблиц** и связи между ними.
+Простая схема базы: **6 таблиц** и связи между ними (1:1, 1:N, M:N).
 
 ---
 
@@ -8,12 +8,14 @@
 
 ```mermaid
 flowchart TB
+  U["User<br/>Пользователь"]
   R["Researcher<br/>Исследователь"]
   M["Manuscript<br/>Статья"]
   S["Submission<br/>Подача"]
   J["Journal<br/>Журнал"]
   Q["JournalRequirement<br/>Требование"]
 
+  U ---|"1 ↔ 1<br/>userId (UK)"| R
   R -->|"1 → много<br/>researcherId"| M
   M -->|"1 → много<br/>manuscriptId"| S
   J -->|"1 → много<br/>journalId"| S
@@ -21,10 +23,11 @@ flowchart TB
 ```
 
 Как читать:
-- у **одного** Researcher — **много** Manuscript
-- у **одной** Manuscript — **много** Submission (история попыток)
-- у **одного** Journal — **много** Submission и **много** JournalRequirement
-- Manuscript и Journal связаны **через** Submission
+- у **одного** User — **один** профиль Researcher (**1:1**)
+- у **одного** Researcher — **много** Manuscript (**1:N**)
+- у **одной** Manuscript — **много** Submission (история попыток, **1:N**)
+- у **одного** Journal — **много** Submission и **много** JournalRequirement (**1:N**)
+- Manuscript и Journal связаны **через** Submission (**M:N**)
 
 ---
 
@@ -49,16 +52,25 @@ Journal id=5 Nature
 
 ```mermaid
 erDiagram
+  USER |o--o| RESEARCHER : "1:1 аккаунт"
   RESEARCHER ||--o{ MANUSCRIPT : "1:N пишет"
   MANUSCRIPT ||--o{ SUBMISSION : "1:N история"
   JOURNAL ||--o{ SUBMISSION : "1:N принимает"
   JOURNAL ||--o{ JOURNAL_REQUIREMENT : "1:N правила"
+
+  USER {
+    int id PK
+    string username UK
+    string email UK
+    string passwordHash
+  }
 
   RESEARCHER {
     int id PK
     string fullName
     string email UK
     string institution
+    int userId FK,UK
   }
 
   MANUSCRIPT {
@@ -100,7 +112,16 @@ erDiagram
 
 ## Таблицы
 
-### 1. Researcher (Исследователь)
+### 1. User (Пользователь)
+
+| Поле | Тип | Смысл |
+|------|-----|--------|
+| id | Int, PK | номер |
+| username | String, unique | логин |
+| email | String, unique | почта |
+| passwordHash | String | хеш пароля |
+
+### 2. Researcher (Исследователь)
 
 | Поле | Тип | Смысл |
 |------|-----|--------|
@@ -108,8 +129,9 @@ erDiagram
 | fullName | String | ФИО |
 | email | String, unique | почта |
 | institution | String | вуз / организация |
+| userId | Int?, FK, unique | аккаунт → User (1:1) |
 
-### 2. Manuscript (Статья)
+### 3. Manuscript (Статья)
 
 | Поле | Тип | Смысл |
 |------|-----|--------|
@@ -120,7 +142,7 @@ erDiagram
 | language | String | язык |
 | researcherId | Int, FK | чей автор → Researcher |
 
-### 3. Journal (Журнал)
+### 4. Journal (Журнал)
 
 | Поле | Тип | Смысл |
 |------|-----|--------|
@@ -130,7 +152,7 @@ erDiagram
 | website | String | сайт |
 | subjectArea | String | предметная область |
 
-### 4. JournalRequirement (Требование журнала)
+### 5. JournalRequirement (Требование журнала)
 
 | Поле | Тип | Смысл |
 |------|-----|--------|
@@ -140,7 +162,7 @@ erDiagram
 | description | String | описание |
 | isMandatory | Boolean | обязательно ли |
 
-### 5. Submission (Подача статьи)
+### 6. Submission (Подача статьи)
 
 | Поле | Тип | Смысл |
 |------|-----|--------|
@@ -157,6 +179,7 @@ erDiagram
 
 | От | К | Тип | Через поле |
 |----|---|-----|------------|
+| User | Researcher | 1:1 | researcher.userId (unique) |
 | Researcher | Manuscript | 1:N | manuscript.researcherId |
 | Manuscript | Submission | 1:N | submission.manuscriptId |
 | Journal | Submission | 1:N | submission.journalId |

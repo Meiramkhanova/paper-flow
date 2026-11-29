@@ -1,5 +1,5 @@
-import { NextFunction, Request, Response } from 'express';
-import { ZodError, ZodTypeAny } from 'zod';
+import { NextFunction, Request, Response } from "express";
+import { ZodError, ZodTypeAny } from "zod";
 
 type Schemas = {
   body?: ZodTypeAny;
@@ -23,9 +23,9 @@ export function validate(schemas: Schemas) {
     } catch (error) {
       if (error instanceof ZodError) {
         res.status(400).json({
-          error: 'Validation failed',
+          error: "Validation failed",
           details: error.issues.map((issue) => ({
-            path: issue.path.join('.'),
+            path: issue.path.join("."),
             message: issue.message,
           })),
         });

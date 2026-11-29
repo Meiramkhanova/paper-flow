@@ -5,12 +5,34 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3000" },
-    { "key": "researcherId", "value": "1" },
-    { "key": "manuscriptId", "value": "1" },
-    { "key": "journalId", "value": "1" },
-    { "key": "requirementId", "value": "1" },
-    { "key": "submissionId", "value": "1" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "researcherId",
+      "value": "1"
+    },
+    {
+      "key": "manuscriptId",
+      "value": "1"
+    },
+    {
+      "key": "journalId",
+      "value": "1"
+    },
+    {
+      "key": "requirementId",
+      "value": "1"
+    },
+    {
+      "key": "submissionId",
+      "value": "1"
+    }
   ],
   "item": [
     {
@@ -22,6 +44,147 @@
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/api/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST Signup",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.token) pm.collectionVariables.set(\"token\", data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"demo_user\",\n  \"email\": \"demo_user@paperflow.dev\",\n  \"password\": \"Password123!\",\n  \"fullName\": \"Demo Researcher\",\n  \"institution\": \"Nazarbayev University\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/signup"
+          }
+        },
+        {
+          "name": "POST Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.token) pm.collectionVariables.set(\"token\", data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice@paperflow.dev\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "GET Current User",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "item": [
+        {
+          "name": "PATCH Update Username",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice_updated\"\n}"
+            },
+            "url": "{{baseUrl}}/api/profile/username"
+          }
+        },
+        {
+          "name": "PATCH Change Password",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Password123!\",\n  \"newPassword\": \"NewPassword123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/profile/password"
           }
         }
       ]
@@ -46,12 +209,27 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"fullName\": \"Adina Researcher\",\n  \"email\": \"adina@university.edu\",\n  \"institution\": \"Nazarbayev University\"\n}"
             },
-            "url": "{{baseUrl}}/api/researchers"
+            "url": "{{baseUrl}}/api/researchers",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
           }
         },
         {
@@ -72,12 +250,27 @@
           "name": "PUT Update Researcher",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"fullName\": \"Adina Researcher Updated\",\n  \"email\": \"adina@university.edu\",\n  \"institution\": \"NU\"\n}"
             },
-            "url": "{{baseUrl}}/api/researchers/{{researcherId}}"
+            "url": "{{baseUrl}}/api/researchers/{{researcherId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
           }
         },
         {
@@ -91,7 +284,17 @@
           "name": "DELETE Researcher",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/api/researchers/{{researcherId}}"
+            "url": "{{baseUrl}}/api/researchers/{{researcherId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
           }
         }
       ]
@@ -116,12 +319,27 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"AI in Medicine\",\n  \"abstract\": \"A study of clinical machine learning applications.\",\n  \"keywords\": [\"AI\", \"medicine\", \"ML\"],\n  \"language\": \"en\",\n  \"researcherId\": {{researcherId}}\n}"
             },
-            "url": "{{baseUrl}}/api/manuscripts"
+            "url": "{{baseUrl}}/api/manuscripts",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
           }
         },
         {
@@ -142,24 +360,54 @@
           "name": "PUT Update Manuscript",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"AI in Medicine (Updated)\",\n  \"abstract\": \"Updated abstract.\",\n  \"keywords\": [\"AI\", \"healthcare\"],\n  \"language\": \"en\",\n  \"researcherId\": {{researcherId}}\n}"
             },
-            "url": "{{baseUrl}}/api/manuscripts/{{manuscriptId}}"
+            "url": "{{baseUrl}}/api/manuscripts/{{manuscriptId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
           }
         },
         {
           "name": "PATCH Manuscript",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"AI in Clinical Practice\"\n}"
             },
-            "url": "{{baseUrl}}/api/manuscripts/{{manuscriptId}}"
+            "url": "{{baseUrl}}/api/manuscripts/{{manuscriptId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
           }
         },
         {
@@ -173,7 +421,17 @@
           "name": "DELETE Manuscript",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/api/manuscripts/{{manuscriptId}}"
+            "url": "{{baseUrl}}/api/manuscripts/{{manuscriptId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
           }
         }
       ]
@@ -198,12 +456,27 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Nature\",\n  \"publisher\": \"Springer Nature\",\n  \"website\": \"https://www.nature.com\",\n  \"subjectArea\": \"Multidisciplinary\"\n}"
             },
-            "url": "{{baseUrl}}/api/journals"
+            "url": "{{baseUrl}}/api/journals",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
           }
         },
         {
@@ -224,12 +497,27 @@
           "name": "PUT Update Journal",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Nature\",\n  \"publisher\": \"Springer Nature\",\n  \"website\": \"https://www.nature.com\",\n  \"subjectArea\": \"Science\"\n}"
             },
-            "url": "{{baseUrl}}/api/journals/{{journalId}}"
+            "url": "{{baseUrl}}/api/journals/{{journalId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
           }
         },
         {
@@ -256,12 +544,27 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Max 8000 words\",\n  \"description\": \"Main text must not exceed 8000 words.\",\n  \"isMandatory\": true\n}"
             },
-            "url": "{{baseUrl}}/api/journals/{{journalId}}/requirements"
+            "url": "{{baseUrl}}/api/journals/{{journalId}}/requirements",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
           }
         },
         {
@@ -275,7 +578,17 @@
           "name": "DELETE Journal",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/api/journals/{{journalId}}"
+            "url": "{{baseUrl}}/api/journals/{{journalId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
           }
         }
       ]
@@ -287,19 +600,44 @@
           "name": "PUT Update Requirement",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Max 8000 words\",\n  \"description\": \"Updated: main text limit is 8000 words.\",\n  \"isMandatory\": true\n}"
             },
-            "url": "{{baseUrl}}/api/requirements/{{requirementId}}"
+            "url": "{{baseUrl}}/api/requirements/{{requirementId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
           }
         },
         {
           "name": "DELETE Requirement",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/api/requirements/{{requirementId}}"
+            "url": "{{baseUrl}}/api/requirements/{{requirementId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
           }
         }
       ]
@@ -324,12 +662,27 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"manuscriptId\": {{manuscriptId}},\n  \"journalId\": {{journalId}},\n  \"status\": \"SUBMITTED\",\n  \"editorComment\": null\n}"
             },
-            "url": "{{baseUrl}}/api/submissions"
+            "url": "{{baseUrl}}/api/submissions",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
           }
         },
         {
@@ -350,31 +703,71 @@
           "name": "PUT Update Submission",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"manuscriptId\": {{manuscriptId}},\n  \"journalId\": {{journalId}},\n  \"status\": \"UNDER_REVIEW\",\n  \"submittedAt\": \"2026-03-20T10:00:00.000Z\",\n  \"editorComment\": \"Assigned to reviewers\"\n}"
             },
-            "url": "{{baseUrl}}/api/submissions/{{submissionId}}"
+            "url": "{{baseUrl}}/api/submissions/{{submissionId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
           }
         },
         {
           "name": "PATCH Submission Status",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"status\": \"ACCEPTED\",\n  \"editorComment\": \"Congratulations\"\n}"
             },
-            "url": "{{baseUrl}}/api/submissions/{{submissionId}}"
+            "url": "{{baseUrl}}/api/submissions/{{submissionId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
           }
         },
         {
           "name": "DELETE Submission",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/api/submissions/{{submissionId}}"
+            "url": "{{baseUrl}}/api/submissions/{{submissionId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
           }
         }
       ]

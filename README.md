@@ -1,62 +1,109 @@
-# PaperFlow — Research Publication Tracking API
+# PaperFlow — Research Publication Tracking App
 
-REST API для учёта научных статей, журналов, требований к публикации и истории подач.
+Full-stack приложение для учёта научных статей, журналов, требований к публикации и истории подач.
 
-Пользователь **вручную** обновляет статус submission — интеграций с издательствами нет.
+## Стек
 
-## Технологии
+- **Backend**: Node.js 22, TypeScript, Express 5, Prisma 6, PostgreSQL 16, Zod, JWT (`jsonwebtoken`), `crypto.scrypt`
+- **Frontend**: React 19, TypeScript, Vite 6, React Router 7, Feature-Sliced Design (FSD)
+- **Инфраструктура**: Docker Compose (`postgres`, `api`, `frontend` на Nginx)
 
-- Node.js + TypeScript
-- Express.js
-- PostgreSQL
-- Prisma ORM
-- Zod (валидация)
-- Docker Compose (API + PostgreSQL)
-- Postman (тесты)
+---
 
-## Быстрый старт (всё через Docker)
+## Быстрый старт (Docker Compose)
 
 Нужен запущенный **Docker Desktop**.
+
+1. Создай `.env` из примера:
+
+```bash
+cp .env.example .env
+```
+
+Убедись, что в `.env` задан `JWT_SECRET` (минимум 16 символов).
+
+2. Подними все 3 сервиса одной командой:
 
 ```bash
 docker compose up --build
 ```
 
-Поднимается:
-- **postgres** — БД (внутри сети Docker; с хоста порт `5433`)
-- **api** — Express API на [http://localhost:3000](http://localhost:3000)
+Что запускается:
+- **postgres** — PostgreSQL 16 (с хоста порт `5433`)
+- **api** — Express API на [http://localhost:3000](http://localhost:3000) (при старте автоматически прогоняет миграции и идемпотентный seed: ≥10 записей в каждой таблице)
+- **frontend** — React SPA на [http://localhost:5173](http://localhost:5173) (Nginx проксирует `/api/*` на `api:3000`)
 
-Миграции Prisma выполняются автоматически при старте контейнера `api`.
+Проверка API: [http://localhost:3000/api/health](http://localhost:3000/api/health)
 
-Проверка: [http://localhost:3000/api/health](http://localhost:3000/api/health)
-
-Остановить:
+Остановка:
 
 ```bash
 docker compose down
 ```
 
-### Postman
+### Демо-аккаунт (из seed)
 
-Импортируй `postman/PaperFlow.postman_collection.json` в Postman.  
-Base URL: `http://localhost:3000`.
+- **Email**: `alice@paperflow.dev` (также `bob@paperflow.dev` … `julia@paperflow.dev`)
+- **Password**: `Password123!`
 
-### Локальная разработка без Docker API (опционально)
+---
 
-Если хочешь `npm run dev` на машине, а БД в Docker:
+## Локальная разработка без Docker для API/Frontend
+
+Требуется Node.js 22+.
 
 ```bash
 docker compose up postgres -d
+```
+
+Backend:
+
+```bash
+cd backend
 npm install
 npx prisma migrate dev
+npm run db:seed
 npm run dev
 ```
 
-`.env` для локального API:
+Frontend:
 
-```env
-DATABASE_URL="postgresql://paperflow:paperflow@localhost:5433/paperflow?schema=public"
-PORT=3000
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+---
+
+## Структура проекта
+
+```text
+backend/
+  src/
+    config/         конфигурация auth/JWT
+    routes/         URL endpoints
+    controllers/    HTTP req/res
+    services/       бизнес-логика + Prisma
+    validators/     Zod-схемы
+    middlewares/    authenticate, validate, errorHandler
+    utils/          jwt, password (scrypt)
+    prisma/         Prisma client + seed
+  prisma/           schema.prisma + миграции
+  Dockerfile
+frontend/
+  src/
+    app/            роутинг, ProtectedRoute, стили
+    pages/          journals, login, signup, profile, manuscripts, submissions
+    widgets/        header
+    features/       формы auth, профиля и CRUD
+    entities/       session, journal, manuscript, submission
+    shared/         http-клиент, ui, утилиты
+  nginx.conf
+  Dockerfile
+docs/               ERM-диаграммы
+postman/            Postman-коллекция
+docker-compose.yml
 ```
 
 ---
@@ -67,274 +114,52 @@ PORT=3000
 
 | Модель | Описание |
 |--------|----------|
-| Researcher | Исследователь |
-| Manuscript | Научная статья |
-| Journal | Журнал |
-| JournalRequirement | Требование журнала |
-| Submission | Подача статьи в журнал |
+| `User` | Учётная запись (username, email, passwordHash) |
+| `Researcher` | Исследователь |
+| `Manuscript` | Научная статья |
+| `Journal` | Журнал |
+| `JournalRequirement` | Требование журнала |
+| `Submission` | Подача статьи в журнал |
 
 Связи:
-- Researcher **1:N** Manuscript
-- Manuscript **1:N** Submission
-- Journal **1:N** Submission
-- Journal **1:N** JournalRequirement
-- Manuscript ↔ Journal **M:N** через Submission
+- `User` **1:1** `Researcher` (`Researcher.userId` unique)
+- `Researcher` **1:N** `Manuscript`
+- `Journal` **1:N** `JournalRequirement`
+- `Manuscript` ↔ `Journal` **M:N** через `Submission`
 
-Статусы Submission: `DRAFT`, `SUBMITTED`, `UNDER_REVIEW`, `REVISION_REQUIRED`, `ACCEPTED`, `REJECTED`, `WITHDRAWN`.
-
----
-
-## Структура проекта
-
-```text
-src/
-  routes/         URL endpoints
-  controllers/    HTTP req/res
-  services/       бизнес-логика + Prisma
-  validators/     Zod-схемы
-  middlewares/    validate + errors
-  prisma/         Prisma client
-prisma/
-  schema.prisma
-docs/             ERM
-postman/          коллекция запросов
-```
+Статусы `Submission`: `DRAFT`, `SUBMITTED`, `UNDER_REVIEW`, `REVISION_REQUIRED`, `ACCEPTED`, `REJECTED`, `WITHDRAWN`.
 
 ---
 
-## HTTP-статусы
+## API Endpoints
 
-| Код | Когда |
-|-----|--------|
-| 200 | Успешное чтение/обновление |
-| 201 | Создано |
-| 204 | Удалено |
-| 400 | Ошибка валидации |
-| 404 | Не найдено |
-| 409 | Конфликт (например email занят) |
-| 500 | Внутренняя ошибка |
+Все `GET`-маршруты ресурсов публичные. Все `POST`, `PUT`, `PATCH`, `DELETE`, а также `/api/auth/me` и `/api/profile/*` требуют заголовок `Authorization: Bearer <token>`.
 
----
+### Auth & Profile
 
-## Документация endpoints
+- `POST /api/auth/signup` — регистрация (`username`, `email`, `password`, `fullName`, `institution`) → `201 { token, user }`
+- `POST /api/auth/login` — вход (`email`, `password`) → `200 { token, user }`
+- `GET /api/auth/me` — текущий пользователь (JWT) → `200`
+- `PATCH /api/profile/username` — смена username (JWT) → `200`
+- `PATCH /api/profile/password` — смена пароля (`currentPassword`, `newPassword`, JWT) → `200`
 
 ### Health
 
-#### GET `/api/health`
-- Params/body: нет
-- Response `200`: `{ "status": "ok", "service": "PaperFlow" }`
+- `GET /api/health` → `200 { "status": "ok", "service": "PaperFlow" }`
+
+### CRUD-ресурсы
+
+- **Researchers**: `GET /api/researchers`, `GET /api/researchers/:id`, `GET /api/researchers/:id/manuscripts`, `POST /api/researchers`, `PUT /api/researchers/:id`, `DELETE /api/researchers/:id`
+- **Manuscripts**: `GET /api/manuscripts`, `GET /api/manuscripts/:id`, `GET /api/manuscripts/:id/submissions`, `POST /api/manuscripts`, `PUT /api/manuscripts/:id`, `PATCH /api/manuscripts/:id`, `DELETE /api/manuscripts/:id`
+- **Journals**: `GET /api/journals`, `GET /api/journals/:id`, `GET /api/journals/:id/requirements`, `GET /api/journals/:id/submissions`, `POST /api/journals`, `PUT /api/journals/:id`, `DELETE /api/journals/:id`, `POST /api/journals/:id/requirements`
+- **Requirements**: `PUT /api/requirements/:id`, `DELETE /api/requirements/:id`
+- **Submissions**: `GET /api/submissions`, `GET /api/submissions/:id`, `POST /api/submissions`, `PUT /api/submissions/:id`, `PATCH /api/submissions/:id`, `DELETE /api/submissions/:id`
 
 ---
 
-### Researchers
+## Postman
 
-#### GET `/api/researchers`
-- Response `200`: массив researchers
+Импортируй `postman/PaperFlow.postman_collection.json`.
 
-#### POST `/api/researchers`
-- Body:
-```json
-{
-  "fullName": "Adina Researcher",
-  "email": "adina@university.edu",
-  "institution": "NU"
-}
-```
-- Response `201`: созданный researcher
-- Errors: `400`, `409` (email)
-
-#### GET `/api/researchers/:id`
-- Params: `id` (positive int)
-- Response `200` / `404`
-
-#### PUT `/api/researchers/:id`
-- Body: как POST (все поля)
-- Response `200` / `400` / `404` / `409`
-
-#### DELETE `/api/researchers/:id`
-- Response `204` / `404`  
-- Cascade: удаляются manuscripts исследователя (и их submissions)
-
-#### GET `/api/researchers/:id/manuscripts`
-- Related data: все статьи исследователя
-- Response `200` (массив) / `404`
-
----
-
-### Manuscripts
-
-#### GET `/api/manuscripts`
-- Response `200`: массив (+ вложенный researcher)
-
-#### POST `/api/manuscripts`
-- Body:
-```json
-{
-  "title": "AI in Medicine",
-  "abstract": "A study of clinical ML.",
-  "keywords": ["AI", "medicine"],
-  "language": "en",
-  "researcherId": 1
-}
-```
-- Response `201`
-- Errors: `400`, `404` (researcher не найден)
-
-#### GET `/api/manuscripts/:id`
-- Response `200` / `404`
-
-#### PUT `/api/manuscripts/:id`
-- Body: все поля как POST
-- Response `200` / `400` / `404`
-
-#### PATCH `/api/manuscripts/:id`
-- Body: любое подмножество полей
-- Response `200` / `400` / `404`
-
-#### DELETE `/api/manuscripts/:id`
-- Response `204` / `404`
-
-#### GET `/api/manuscripts/:id/submissions`
-- Related data: история подач статьи (+ journal)
-- Response `200` / `404`
-
----
-
-### Journals
-
-#### GET `/api/journals`
-- Response `200`
-
-#### POST `/api/journals`
-- Body:
-```json
-{
-  "name": "Nature",
-  "publisher": "Springer Nature",
-  "website": "https://www.nature.com",
-  "subjectArea": "Multidisciplinary"
-}
-```
-- Response `201` / `400`
-
-#### GET `/api/journals/:id`
-- Response `200` / `404`
-
-#### PUT `/api/journals/:id`
-- Body: все поля как POST
-- Response `200` / `400` / `404`
-
-#### DELETE `/api/journals/:id`
-- Response `204` / `404`  
-- Cascade: requirements и submissions журнала
-
-#### GET `/api/journals/:id/requirements`
-- Related data
-- Response `200` / `404`
-
-#### POST `/api/journals/:id/requirements`
-- Body:
-```json
-{
-  "title": "Max 8000 words",
-  "description": "Main text must not exceed 8000 words.",
-  "isMandatory": true
-}
-```
-- Response `201` / `400` / `404`
-
-#### GET `/api/journals/:id/submissions`
-- Related data: подачи в этот журнал
-- Response `200` / `404`
-
----
-
-### Requirements
-
-#### PUT `/api/requirements/:id`
-- Body:
-```json
-{
-  "title": "Max 8000 words",
-  "description": "Updated description",
-  "isMandatory": true
-}
-```
-- Response `200` / `400` / `404`
-
-#### DELETE `/api/requirements/:id`
-- Response `204` / `404`
-
----
-
-### Submissions
-
-#### GET `/api/submissions`
-- Response `200` (с manuscript + journal)
-
-#### POST `/api/submissions`
-- Body:
-```json
-{
-  "manuscriptId": 1,
-  "journalId": 1,
-  "status": "SUBMITTED",
-  "editorComment": null
-}
-```
-- Response `201`
-- Errors: `400`, `404` (если manuscript/journal нет)
-
-#### GET `/api/submissions/:id`
-- Response `200` / `404`
-
-#### PUT `/api/submissions/:id`
-- Body (все поля):
-```json
-{
-  "manuscriptId": 1,
-  "journalId": 1,
-  "status": "UNDER_REVIEW",
-  "submittedAt": "2026-03-20T10:00:00.000Z",
-  "editorComment": "Assigned to reviewers"
-}
-```
-- Response `200` / `400` / `404`
-
-#### PATCH `/api/submissions/:id`
-- Частичное обновление (часто только статус):
-```json
-{
-  "status": "ACCEPTED",
-  "editorComment": "Congratulations"
-}
-```
-- Response `200` / `400` / `404`
-
-#### DELETE `/api/submissions/:id`
-- Response `204` / `404`
-
----
-
-## Рекомендуемый порядок проверки в Postman
-
-1. POST researcher  
-2. POST journal  
-3. POST journal requirement  
-4. POST manuscript  
-5. POST submission  
-6. PATCH submission status  
-7. GET nested routes (`/researchers/:id/manuscripts`, `/manuscripts/:id/submissions`)  
-8. DELETE где нужно  
-
----
-
-## Полезные команды
-
-```bash
-docker compose up --build   # API + Postgres
-docker compose down         # остановить всё
-docker compose logs -f api  # логи API
-npm run dev                 # локальный API (БД уже в Docker)
-npx prisma studio           # UI таблиц (через localhost:5433)
-```
+1. Выполни `Auth → POST Login` (или `POST Signup`) — скрипт автоматически сохранит JWT в переменную коллекции `{{token}}`.
+2. Все защищённые запросы (`Profile`, `POST`/`PUT`/`PATCH`/`DELETE`) уже настроены на `Bearer {{token}}`.

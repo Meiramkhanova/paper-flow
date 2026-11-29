@@ -12,19 +12,12 @@ function scryptAsync(password: string, salt: Buffer, keyLength: number): Promise
   });
 }
 
-/**
- * Хеширует пароль с помощью scrypt (встроенный модуль Node.js).
- * Формат результата: `<salt hex>:<hash hex>`.
- */
 export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(SALT_BYTES);
   const derivedKey = await scryptAsync(password, salt, KEY_LENGTH);
   return `${salt.toString('hex')}:${derivedKey.toString('hex')}`;
 }
 
-/**
- * Проверяет пароль против сохранённого хеша (формат из hashPassword).
- */
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
   const [saltHex, hashHex] = stored.split(':');
   if (!saltHex || !hashHex) return false;

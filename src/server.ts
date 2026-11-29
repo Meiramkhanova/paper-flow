@@ -1,10 +1,12 @@
 import 'dotenv/config';
 import app from './app';
 import { prisma } from './prisma/client';
+import { assertAuthConfig } from './config/auth';
 
 const PORT = Number(process.env.PORT) || 3000;
 
 async function main() {
+  assertAuthConfig();
   await prisma.$connect();
 
   app.listen(PORT, () => {

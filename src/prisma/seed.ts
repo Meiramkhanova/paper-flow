@@ -3,12 +3,8 @@ import type { Journal, Manuscript, Researcher } from '@prisma/client';
 import { prisma } from './client';
 import { hashPassword } from '../utils/password';
 
-/**
- * Демо-пароль для всех seed-пользователей (только для разработки и защиты).
- */
 const DEMO_PASSWORD = 'Password123!';
 
-/** 10 пользователей; у каждого ровно один профиль Researcher (связь 1:1). */
 const PROFILES = [
   { username: 'alice', fullName: 'Alice Morgan', institution: 'Nazarbayev University' },
   { username: 'bob', fullName: 'Bob Chen', institution: 'Tsinghua University' },
@@ -22,7 +18,6 @@ const PROFILES = [
   { username: 'julia', fullName: 'Julia Novak', institution: 'Seoul National University' },
 ];
 
-/** 12 статей; researcherIndex — индекс в PROFILES (связь 1:N). */
 const MANUSCRIPTS = [
   { title: 'Deep Learning for Early Sepsis Detection', abstract: 'A retrospective study of recurrent networks on ICU time series.', keywords: ['deep learning', 'sepsis', 'ICU'], language: 'en', researcherIndex: 0 },
   { title: 'Graph Neural Networks for Protein Interaction Prediction', abstract: 'A graph-based model for predicting protein-protein interactions.', keywords: ['GNN', 'bioinformatics'], language: 'en', researcherIndex: 1 },
@@ -38,7 +33,6 @@ const MANUSCRIPTS = [
   { title: 'Climate Adaptation Strategies for Coastal Cities', abstract: 'Comparative case study of three coastal megacities.', keywords: ['climate', 'adaptation'], language: 'en', researcherIndex: 1 },
 ];
 
-/** 10 журналов. */
 const JOURNALS = [
   { name: 'Nature', publisher: 'Springer Nature', website: 'https://www.nature.com', subjectArea: 'Multidisciplinary' },
   { name: 'Science', publisher: 'AAAS', website: 'https://www.science.org', subjectArea: 'Multidisciplinary' },
@@ -52,7 +46,6 @@ const JOURNALS = [
   { name: 'Nature Climate Change', publisher: 'Springer Nature', website: 'https://www.nature.com/nclimate', subjectArea: 'Climate Science' },
 ];
 
-/** 20 требований (по 2 на каждый журнал); journalIndex — индекс в JOURNALS (связь 1:N). */
 const REQUIREMENTS = [
   { journalIndex: 0, title: 'Main text length', description: 'Main text must not exceed 3000 words.', isMandatory: true },
   { journalIndex: 0, title: 'Data availability', description: 'A data availability statement is mandatory.', isMandatory: true },
@@ -76,7 +69,6 @@ const REQUIREMENTS = [
   { journalIndex: 9, title: 'Policy relevance', description: 'Policy implications section is recommended.', isMandatory: false },
 ];
 
-/** 15 подач: связь M:N между Manuscript и Journal через Submission. */
 const SUBMISSIONS = [
   { manuscriptIndex: 0, journalIndex: 0, status: SubmissionStatus.UNDER_REVIEW, submittedAt: '2026-03-01T10:00:00.000Z', editorComment: 'Assigned to reviewers' },
   { manuscriptIndex: 0, journalIndex: 2, status: SubmissionStatus.REJECTED, submittedAt: '2026-02-10T09:00:00.000Z', editorComment: 'Scope does not fit' },

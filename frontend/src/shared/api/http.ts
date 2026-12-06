@@ -1,4 +1,4 @@
-import axios, { AxiosError, type Method } from "axios";
+import axios, { AxiosError } from "axios";
 
 const TOKEN_KEY = "paperflow_token";
 
@@ -22,11 +22,6 @@ type ErrorBody = {
   details?: { path: string; message: string }[];
 };
 
-interface RequestOptions {
-  method?: Method;
-  body?: unknown;
-}
-
 let onUnauthorized: (() => void) | null = null;
 
 export function setUnauthorizedHandler(handler: (() => void) | null) {
@@ -42,7 +37,7 @@ function getErrorMessage(body: ErrorBody | undefined, status: number): string {
   return body?.error ?? `Request failed with status ${status}`;
 }
 
-const api = axios.create({
+export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? "/api",
 });
 
@@ -62,20 +57,9 @@ api.interceptors.response.use(
       onUnauthorized?.();
     }
 
-    throw new ApiError(
-      status,
-      getErrorMessage(error.response?.data, status),
-    );
+    throw new ApiError(status, getErrorMessage(error.response?.data, status));
   },
 );
-
-export async function request<T>(
-  path: string,
-  { method = "GET", body }: RequestOptions = {},
-): Promise<T> {
-  const { data } = await api.request<T>({ url: path, method, data: body });
-  return data;
-}
 
 export const toMessage = (err: unknown): string =>
   err instanceof Error ? err.message : "Something went wrong";

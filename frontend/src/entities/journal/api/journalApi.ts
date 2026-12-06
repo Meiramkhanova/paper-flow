@@ -1,7 +1,14 @@
-import { request } from '@/shared/api/http';
+import { api } from '@/shared/api/http';
 import type { Journal, JournalRequirement } from '../model/types';
 
-export const getJournals = () => request<Journal[]>('/journals');
+export const getJournals = async () => {
+  const { data } = await api.get<Journal[]>('/journals');
+  return data;
+};
 
-export const getRequirements = (journalId: number) =>
-  request<JournalRequirement[]>(`/journals/${journalId}/requirements`);
+export const getRequirements = async (journalId: number) => {
+  const { data } = await api.get<JournalRequirement[]>(
+    `/journals/${journalId}/requirements`,
+  );
+  return data;
+};

@@ -31,9 +31,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
-    setUnauthorizedHandler(() =>
-      setState({ status: "guest", user: null }),
-    );
+    setUnauthorizedHandler(() => setState({ status: "guest", user: null }));
 
     if (tokenStorage.get()) {
       sessionApi

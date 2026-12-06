@@ -1,13 +1,24 @@
-import { request } from '@/shared/api/http';
+import { api } from '@/shared/api/http';
 import type { Submission, SubmissionInput, SubmissionStatus } from '../model/types';
 
-export const getSubmissions = () => request<Submission[]>('/submissions');
+export const getSubmissions = async () => {
+  const { data } = await api.get<Submission[]>('/submissions');
+  return data;
+};
 
-export const createSubmission = (data: SubmissionInput) =>
-  request<Submission>('/submissions', { method: 'POST', body: data });
+export const createSubmission = async (payload: SubmissionInput) => {
+  const { data } = await api.post<Submission>('/submissions', payload);
+  return data;
+};
 
-export const updateSubmissionStatus = (id: number, status: SubmissionStatus) =>
-  request<Submission>(`/submissions/${id}`, { method: 'PATCH', body: { status } });
+export const updateSubmissionStatus = async (
+  id: number,
+  status: SubmissionStatus,
+) => {
+  const { data } = await api.patch<Submission>(`/submissions/${id}`, { status });
+  return data;
+};
 
-export const deleteSubmission = (id: number) =>
-  request<void>(`/submissions/${id}`, { method: 'DELETE' });
+export const deleteSubmission = async (id: number) => {
+  await api.delete(`/submissions/${id}`);
+};

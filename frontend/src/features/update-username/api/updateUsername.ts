@@ -1,5 +1,7 @@
-import { request } from '@/shared/api/http';
+import { api } from '@/shared/api/http';
 import type { User } from '@/entities/session';
 
-export const updateUsername = (username: string) =>
-  request<User>('/profile/username', { method: 'PATCH', body: { username } });
+export const updateUsername = async (username: string) => {
+  const { data } = await api.patch<User>('/profile/username', { username });
+  return data;
+};

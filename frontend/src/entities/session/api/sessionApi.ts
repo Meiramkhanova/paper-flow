@@ -1,4 +1,4 @@
-import { request } from "@/shared/api/http";
+import { api } from "@/shared/api/http";
 import type { AuthResponse, User } from "../model/types";
 
 export interface SignInPayload {
@@ -12,10 +12,17 @@ export interface SignUpPayload extends SignInPayload {
   institution: string;
 }
 
-export const signIn = (payload: SignInPayload) =>
-  request<AuthResponse>("/auth/login", { method: "POST", body: payload });
+export const signIn = async (payload: SignInPayload) => {
+  const { data } = await api.post<AuthResponse>("/auth/login", payload);
+  return data;
+};
 
-export const signUp = (payload: SignUpPayload) =>
-  request<AuthResponse>("/auth/signup", { method: "POST", body: payload });
+export const signUp = async (payload: SignUpPayload) => {
+  const { data } = await api.post<AuthResponse>("/auth/signup", payload);
+  return data;
+};
 
-export const getMe = () => request<User>("/auth/me");
+export const getMe = async () => {
+  const { data } = await api.get<User>("/auth/me");
+  return data;
+};

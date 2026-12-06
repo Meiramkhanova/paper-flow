@@ -1,5 +1,5 @@
 export interface AlertMessage {
-  type: 'error' | 'success';
+  type: "error" | "success";
   text: string;
 }
 

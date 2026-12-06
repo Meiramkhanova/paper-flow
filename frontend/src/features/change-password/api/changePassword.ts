@@ -1,7 +1,12 @@
-import { request } from '@/shared/api/http';
+import { api } from '@/shared/api/http';
 
-export const changePassword = (currentPassword: string, newPassword: string) =>
-  request<{ message: string }>('/profile/password', {
-    method: 'PATCH',
-    body: { currentPassword, newPassword },
+export const changePassword = async (
+  currentPassword: string,
+  newPassword: string,
+) => {
+  const { data } = await api.patch<{ message: string }>('/profile/password', {
+    currentPassword,
+    newPassword,
   });
+  return data;
+};

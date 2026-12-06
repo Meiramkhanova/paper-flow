@@ -1,12 +1,12 @@
-import { useState, type ChangeEvent } from 'react';
+import { useState, type ChangeEvent } from "react";
 import {
   SUBMISSION_STATUSES,
   updateSubmissionStatus,
   type Submission,
   type SubmissionStatus,
-} from '@/entities/submission';
-import { toMessage } from '@/shared/api/http';
-import { Alert, type AlertMessage } from '@/shared/ui/Alert';
+} from "@/entities/submission";
+import { toMessage } from "@/shared/api/http";
+import { Alert, type AlertMessage } from "@/shared/ui/Alert";
 
 interface Props {
   submission: Submission;
@@ -21,9 +21,14 @@ export function SubmissionStatusSelect({ submission, onChanged }: Props) {
     setMessage(null);
     setPending(true);
     try {
-      onChanged(await updateSubmissionStatus(submission.id, e.target.value as SubmissionStatus));
+      onChanged(
+        await updateSubmissionStatus(
+          submission.id,
+          e.target.value as SubmissionStatus,
+        ),
+      );
     } catch (err) {
-      setMessage({ type: 'error', text: toMessage(err) });
+      setMessage({ type: "error", text: toMessage(err) });
     } finally {
       setPending(false);
     }
@@ -31,7 +36,10 @@ export function SubmissionStatusSelect({ submission, onChanged }: Props) {
 
   return (
     <>
-      <select value={submission.status} onChange={handleChange} disabled={pending}>
+      <select
+        value={submission.status}
+        onChange={handleChange}
+        disabled={pending}>
         {SUBMISSION_STATUSES.map((s) => (
           <option key={s} value={s}>
             {s}

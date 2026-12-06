@@ -1,7 +1,7 @@
-import { prisma } from '../prisma/client';
-import { ConflictError, UnauthorizedError } from '../errors/AppError';
-import { hashPassword, verifyPassword } from '../utils/password';
-import { signToken } from '../utils/jwt';
+import { prisma } from "../prisma/client";
+import { ConflictError, UnauthorizedError } from "../errors/AppError";
+import { hashPassword, verifyPassword } from "../utils/password";
+import { signToken } from "../utils/jwt";
 
 type SignupInput = {
   username: string;
@@ -27,19 +27,22 @@ export const publicUserSelect = {
   },
 } as const;
 
-const INVALID_CREDENTIALS = 'Invalid email or password';
+const INVALID_CREDENTIALS = "Invalid email or password";
 
 export async function signup(input: SignupInput) {
   const { username, email, password, fullName, institution } = input;
 
   const userByEmail = await prisma.user.findUnique({ where: { email } });
-  if (userByEmail) throw new ConflictError('Email already registered');
+  if (userByEmail) throw new ConflictError("Email already registered");
 
   const userByUsername = await prisma.user.findUnique({ where: { username } });
-  if (userByUsername) throw new ConflictError('Username already taken');
+  if (userByUsername) throw new ConflictError("Username already taken");
 
-  const researcherByEmail = await prisma.researcher.findUnique({ where: { email } });
-  if (researcherByEmail) throw new ConflictError(`Email already exists: ${email}`);
+  const researcherByEmail = await prisma.researcher.findUnique({
+    where: { email },
+  });
+  if (researcherByEmail)
+    throw new ConflictError(`Email already exists: ${email}`);
 
   const passwordHash = await hashPassword(password);
 
@@ -77,6 +80,6 @@ export async function getCurrentUser(userId: number) {
     where: { id: userId },
     select: publicUserSelect,
   });
-  if (!user) throw new UnauthorizedError('User no longer exists');
+  if (!user) throw new UnauthorizedError("User no longer exists");
   return user;
 }

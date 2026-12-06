@@ -1,7 +1,6 @@
-const API_URL = import.meta.env.VITE_API_URL ?? '/api';
-const TOKEN_KEY = 'paperflow_token';
+import axios, { AxiosError, type Method } from "axios";
 
-export const UNAUTHORIZED_EVENT = 'auth:unauthorized';
+const TOKEN_KEY = "paperflow_token";
 
 export const tokenStorage = {
   get: () => localStorage.getItem(TOKEN_KEY),
@@ -24,48 +23,59 @@ type ErrorBody = {
 };
 
 interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  method?: Method;
   body?: unknown;
 }
 
-function getErrorMessage(body: ErrorBody | null, status: number): string {
+let onUnauthorized: (() => void) | null = null;
+
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  onUnauthorized = handler;
+}
+
+function getErrorMessage(body: ErrorBody | undefined, status: number): string {
   if (body?.details?.length) {
     return body.details
       .map((d) => (d.path ? `${d.path}: ${d.message}` : d.message))
-      .join('; ');
+      .join("; ");
   }
   return body?.error ?? `Request failed with status ${status}`;
 }
 
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL ?? "/api",
+});
+
+api.interceptors.request.use((config) => {
+  const token = tokenStorage.get();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+api.interceptors.response.use(
+  (response) => response,
+  (error: AxiosError<ErrorBody>) => {
+    const status = error.response?.status ?? 0;
+
+    if (status === 401) {
+      tokenStorage.clear();
+      onUnauthorized?.();
+    }
+
+    throw new ApiError(
+      status,
+      getErrorMessage(error.response?.data, status),
+    );
+  },
+);
+
 export async function request<T>(
   path: string,
-  { method = 'GET', body }: RequestOptions = {},
+  { method = "GET", body }: RequestOptions = {},
 ): Promise<T> {
-  const token = tokenStorage.get();
-
-  const response = await fetch(`${API_URL}${path}`, {
-    method,
-    headers: {
-      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-
-  if (response.status === 204) return undefined as T;
-
-  const data: unknown = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    if (response.status === 401) {
-      tokenStorage.clear();
-      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
-    }
-    throw new ApiError(response.status, getErrorMessage(data as ErrorBody | null, response.status));
-  }
-
-  return data as T;
+  const { data } = await api.request<T>({ url: path, method, data: body });
+  return data;
 }
 
 export const toMessage = (err: unknown): string =>
-  err instanceof Error ? err.message : 'Something went wrong';
+  err instanceof Error ? err.message : "Something went wrong";

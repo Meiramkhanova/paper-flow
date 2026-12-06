@@ -1,6 +1,6 @@
-import { NextFunction, Request, Response } from 'express';
-import { UnauthorizedError } from '../errors/AppError';
-import { verifyToken } from '../utils/jwt';
+import { NextFunction, Request, Response } from "express";
+import { UnauthorizedError } from "../errors/AppError";
+import { verifyToken } from "../utils/jwt";
 
 export type AuthContext = { userId: number };
 
@@ -12,12 +12,16 @@ declare global {
   }
 }
 
-const BEARER_PREFIX = 'Bearer ';
+const BEARER_PREFIX = "Bearer ";
 
-export function authenticate(req: Request, _res: Response, next: NextFunction): void {
+export function authenticate(
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+): void {
   const header = req.headers.authorization;
   if (!header || !header.startsWith(BEARER_PREFIX)) {
-    next(new UnauthorizedError('Authentication required'));
+    next(new UnauthorizedError("Authentication required"));
     return;
   }
 
@@ -32,7 +36,7 @@ export function authenticate(req: Request, _res: Response, next: NextFunction): 
 
 export function currentUserId(req: Request): number {
   if (!req.auth) {
-    throw new UnauthorizedError('Authentication required');
+    throw new UnauthorizedError("Authentication required");
   }
   return req.auth.userId;
 }

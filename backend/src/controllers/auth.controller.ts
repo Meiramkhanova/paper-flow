@@ -1,6 +1,6 @@
-import { NextFunction, Request, Response } from 'express';
-import * as authService from '../services/auth.service';
-import { currentUserId } from '../middlewares/auth';
+import { NextFunction, Request, Response } from "express";
+import * as authService from "../services/auth.service";
+import { currentUserId } from "../middlewares/auth";
 
 export async function signup(req: Request, res: Response, next: NextFunction) {
   try {

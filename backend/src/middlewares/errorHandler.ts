@@ -1,9 +1,9 @@
-import { NextFunction, Request, Response } from 'express';
-import { Prisma } from '@prisma/client';
-import { AppError } from '../errors/AppError';
+import { NextFunction, Request, Response } from "express";
+import { Prisma } from "@prisma/client";
+import { AppError } from "../errors/AppError";
 
 export function notFoundHandler(_req: Request, res: Response): void {
-  res.status(404).json({ error: 'Route not found' });
+  res.status(404).json({ error: "Route not found" });
 }
 
 export function errorHandler(
@@ -21,20 +21,20 @@ export function errorHandler(
   }
 
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
-    if (err.code === 'P2002') {
+    if (err.code === "P2002") {
       res.status(409).json({
-        error: 'Conflict: unique constraint failed',
+        error: "Conflict: unique constraint failed",
         details: err.meta,
       });
       return;
     }
-    if (err.code === 'P2025') {
-      res.status(404).json({ error: 'Record not found' });
+    if (err.code === "P2025") {
+      res.status(404).json({ error: "Record not found" });
       return;
     }
-    if (err.code === 'P2003') {
+    if (err.code === "P2003") {
       res.status(400).json({
-        error: 'Related record does not exist',
+        error: "Related record does not exist",
         details: err.meta,
       });
       return;
@@ -42,5 +42,5 @@ export function errorHandler(
   }
 
   console.error(err);
-  res.status(500).json({ error: 'Internal server error' });
+  res.status(500).json({ error: "Internal server error" });
 }

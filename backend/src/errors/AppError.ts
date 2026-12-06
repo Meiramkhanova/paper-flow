@@ -5,34 +5,39 @@ export class AppError extends Error {
     public readonly details?: unknown,
   ) {
     super(message);
-    this.name = 'AppError';
+    this.name = "AppError";
   }
 }
 
 export class NotFoundError extends AppError {
   constructor(resource: string, id?: number | string) {
-    super(404, id !== undefined ? `${resource} with id ${id} not found` : `${resource} not found`);
-    this.name = 'NotFoundError';
+    super(
+      404,
+      id !== undefined
+        ? `${resource} with id ${id} not found`
+        : `${resource} not found`,
+    );
+    this.name = "NotFoundError";
   }
 }
 
 export class ConflictError extends AppError {
   constructor(message: string) {
     super(409, message);
-    this.name = 'ConflictError';
+    this.name = "ConflictError";
   }
 }
 
 export class BadRequestError extends AppError {
   constructor(message: string, details?: unknown) {
     super(400, message, details);
-    this.name = 'BadRequestError';
+    this.name = "BadRequestError";
   }
 }
 
 export class UnauthorizedError extends AppError {
-  constructor(message = 'Unauthorized') {
+  constructor(message = "Unauthorized") {
     super(401, message);
-    this.name = 'UnauthorizedError';
+    this.name = "UnauthorizedError";
   }
 }

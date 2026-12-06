@@ -1,7 +1,7 @@
-import 'dotenv/config';
-import app from './app';
-import { prisma } from './prisma/client';
-import { assertAuthConfig } from './config/auth';
+import "dotenv/config";
+import app from "./app";
+import { prisma } from "./prisma/client";
+import { assertAuthConfig } from "./config/auth";
 
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -16,7 +16,7 @@ async function main() {
 }
 
 main().catch(async (error) => {
-  console.error('Failed to start server:', error);
+  console.error("Failed to start server:", error);
   await prisma.$disconnect();
   process.exit(1);
 });

@@ -2,8 +2,8 @@ import { NavLink } from 'react-router-dom';
 import { useSession } from '@/entities/session';
 
 export function Header() {
-  const { user, status, signOut } = useSession();
-  const isAuthenticated = status === 'authenticated';
+  const session = useSession();
+  const isAuthenticated = session.status === 'authenticated';
 
   return (
     <header className="header">
@@ -24,10 +24,10 @@ export function Header() {
         )}
       </nav>
 
-      {isAuthenticated && user ? (
+      {isAuthenticated ? (
         <div className="session">
-          <span>@{user.username}</span>
-          <button className="btn" onClick={signOut}>
+          <span>@{session.user.username}</span>
+          <button className="btn" onClick={session.signOut}>
             Logout
           </button>
         </div>

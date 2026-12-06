@@ -1,6 +1,6 @@
-import { prisma } from '../prisma/client';
-import { NotFoundError } from '../errors/AppError';
-import { getResearcherById } from './researchers.service';
+import { prisma } from "../prisma/client";
+import { NotFoundError } from "../errors/AppError";
+import { getResearcherById } from "./researchers.service";
 
 type ManuscriptInput = {
   title: string;
@@ -14,7 +14,7 @@ type ManuscriptPatch = Partial<ManuscriptInput>;
 
 export async function listManuscripts() {
   return prisma.manuscript.findMany({
-    orderBy: { id: 'asc' },
+    orderBy: { id: "asc" },
     include: { researcher: true },
   });
 }
@@ -24,7 +24,7 @@ export async function getManuscriptById(id: number) {
     where: { id },
     include: { researcher: true },
   });
-  if (!manuscript) throw new NotFoundError('Manuscript', id);
+  if (!manuscript) throw new NotFoundError("Manuscript", id);
   return manuscript;
 }
 
@@ -67,7 +67,7 @@ export async function getSubmissionsByManuscript(manuscriptId: number) {
   await getManuscriptById(manuscriptId);
   return prisma.submission.findMany({
     where: { manuscriptId },
-    orderBy: { submittedAt: 'desc' },
+    orderBy: { submittedAt: "desc" },
     include: { journal: true },
   });
 }

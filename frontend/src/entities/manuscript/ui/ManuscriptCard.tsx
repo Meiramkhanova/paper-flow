@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import type { Manuscript } from '../model/types';
+import type { ReactNode } from "react";
+import type { Manuscript } from "../model/types";
 
 interface Props {
   item: Manuscript;
@@ -11,7 +11,8 @@ export function ManuscriptCard({ item, children }: Props) {
     <article className="card">
       <h3>{item.title}</h3>
       <p className="muted">
-        {item.researcher?.fullName ?? `Researcher #${item.researcherId}`} · {item.language}
+        {item.researcher?.fullName ?? `Researcher #${item.researcherId}`} ·{" "}
+        {item.language}
       </p>
       <p>{item.abstract}</p>
       <div className="tags">

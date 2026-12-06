@@ -1,9 +1,9 @@
-import { NavLink } from 'react-router-dom';
-import { useSession } from '@/entities/session';
+import { NavLink } from "react-router-dom";
+import { useSession } from "@/entities/session";
 
 export function Header() {
   const session = useSession();
-  const isAuthenticated = session.status === 'authenticated';
+  const isAuthenticated = session.status === "authenticated";
 
   return (
     <header className="header">
@@ -33,7 +33,9 @@ export function Header() {
         </div>
       ) : (
         <div className="session">
-          <NavLink to="/login">Sign in</NavLink>
+          <NavLink to="/login" className="btn btn-outline">
+            Sign in
+          </NavLink>
           <NavLink to="/signup" className="btn btn-primary">
             Sign up
           </NavLink>

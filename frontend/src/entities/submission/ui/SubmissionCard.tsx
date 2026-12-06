@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import type { Submission } from '../model/types';
+import type { ReactNode } from "react";
+import type { Submission } from "../model/types";
 
 interface Props {
   item: Submission;
@@ -11,7 +11,8 @@ export function SubmissionCard({ item, children }: Props) {
     <article className="card">
       <h3>{item.manuscript?.title ?? `Manuscript #${item.manuscriptId}`}</h3>
       <p className="muted">
-        <span className="badge">{item.status}</span> {item.journal?.name ?? `Journal #${item.journalId}`} ·{' '}
+        <span className="badge">{item.status}</span>{" "}
+        {item.journal?.name ?? `Journal #${item.journalId}`} ·{" "}
         {new Date(item.submittedAt).toLocaleDateString()}
       </p>
       {item.editorComment && <p>{item.editorComment}</p>}

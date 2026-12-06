@@ -56,17 +56,26 @@ export function SubmissionsPage() {
         onCreated={(s) => updateList((list) => [s, ...list])}
       />
 
-      {data.submissions.map((s) => (
-        <SubmissionCard key={s.id} item={s}>
-          <SubmissionStatusSelect
-            submission={s}
-            onChanged={(next) => updateList((list) => list.map((x) => (x.id === next.id ? next : x)))}
-          />
-          <button className="btn btn-danger" onClick={() => handleDelete(s.id)}>
-            Delete
-          </button>
-        </SubmissionCard>
-      ))}
+      <div className="grid grid-cards">
+        {data.submissions.map((s) => (
+          <SubmissionCard key={s.id} item={s}>
+            <SubmissionStatusSelect
+              submission={s}
+              onChanged={(next) =>
+                updateList((list) =>
+                  list.map((x) => (x.id === next.id ? next : x)),
+                )
+              }
+            />
+            <button
+              className="btn btn-danger"
+              onClick={() => handleDelete(s.id)}
+            >
+              Delete
+            </button>
+          </SubmissionCard>
+        ))}
+      </div>
     </section>
   );
 }

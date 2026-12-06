@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
-import { SignInForm } from '@/features/sign-in';
+import { Link } from "react-router-dom";
+import { SignInForm } from "@/features/sign-in";
 
 export function LoginPage() {
   return (

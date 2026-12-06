@@ -39,7 +39,8 @@ export function SubmissionStatusSelect({ submission, onChanged }: Props) {
       <select
         value={submission.status}
         onChange={handleChange}
-        disabled={pending}>
+        disabled={pending}
+      >
         {SUBMISSION_STATUSES.map((s) => (
           <option key={s} value={s}>
             {s}

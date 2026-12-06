@@ -1,13 +1,13 @@
-import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useSession } from '@/entities/session';
-import { toMessage } from '@/shared/api/http';
-import { Alert, type AlertMessage } from '@/shared/ui/Alert';
+import { useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import { useSession } from "@/entities/session";
+import { toMessage } from "@/shared/api/http";
+import { Alert, type AlertMessage } from "@/shared/ui/Alert";
 
 export function SignInForm() {
   const { signIn } = useSession();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ email: '', password: '' });
+  const [form, setForm] = useState({ email: "", password: "" });
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<AlertMessage | null>(null);
 
@@ -17,9 +17,9 @@ export function SignInForm() {
     setPending(true);
     try {
       await signIn(form);
-      navigate('/profile');
+      navigate("/profile");
     } catch (err) {
-      setMessage({ type: 'error', text: toMessage(err) });
+      setMessage({ type: "error", text: toMessage(err) });
       setPending(false);
     }
   }
@@ -52,7 +52,7 @@ export function SignInForm() {
       </label>
 
       <button className="btn btn-primary" disabled={pending}>
-        {pending ? 'Signing in...' : 'Sign in'}
+        {pending ? "Signing in..." : "Sign in"}
       </button>
     </form>
   );

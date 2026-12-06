@@ -53,24 +53,31 @@ export function ManuscriptsPage() {
 
       {!items && !error && <Spinner />}
 
-      {items?.map((m) =>
-        m.id === editingId ? (
-          <EditManuscriptForm
-            key={m.id}
-            manuscript={m}
-            onSaved={replace}
-            onCancel={() => setEditingId(null)}
-          />
-        ) : (
-          <ManuscriptCard key={m.id} item={m}>
-            <button className="btn" onClick={() => setEditingId(m.id)}>
-              Edit
-            </button>
-            <button className="btn btn-danger" onClick={() => handleDelete(m.id)}>
-              Delete
-            </button>
-          </ManuscriptCard>
-        ),
+      {items && (
+        <div className="grid grid-cards">
+          {items.map((m) =>
+            m.id === editingId ? (
+              <EditManuscriptForm
+                key={m.id}
+                manuscript={m}
+                onSaved={replace}
+                onCancel={() => setEditingId(null)}
+              />
+            ) : (
+              <ManuscriptCard key={m.id} item={m}>
+                <button className="btn" onClick={() => setEditingId(m.id)}>
+                  Edit
+                </button>
+                <button
+                  className="btn btn-danger"
+                  onClick={() => handleDelete(m.id)}
+                >
+                  Delete
+                </button>
+              </ManuscriptCard>
+            ),
+          )}
+        </div>
       )}
     </section>
   );

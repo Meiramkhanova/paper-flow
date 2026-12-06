@@ -1,8 +1,9 @@
 import { Router } from "express";
 import * as controller from "../controllers/manuscripts.controller";
-import { authenticate } from "../middlewares/auth";
+import { authenticate, optionalAuth } from "../middlewares/auth";
 import { validate } from "../middlewares/validate";
 import { idParamSchema } from "../validators/common";
+import { manuscriptsListQuerySchema } from "../validators/listQuery";
 import {
   createManuscriptSchema,
   patchManuscriptSchema,
@@ -11,7 +12,12 @@ import {
 
 const router = Router();
 
-router.get("/", controller.list);
+router.get(
+  "/",
+  optionalAuth,
+  validate({ query: manuscriptsListQuerySchema }),
+  controller.list,
+);
 router.post(
   "/",
   authenticate,

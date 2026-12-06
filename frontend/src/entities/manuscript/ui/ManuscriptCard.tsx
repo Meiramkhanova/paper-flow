@@ -14,7 +14,7 @@ export function ManuscriptCard({ item, children }: Props) {
         {item.researcher?.fullName ?? `Researcher #${item.researcherId}`} ·{" "}
         {item.language}
       </p>
-      <p>{item.abstract}</p>
+      <p className="card-text">{item.abstract}</p>
       <div className="tags">
         {item.keywords.map((keyword) => (
           <span key={keyword} className="tag">
@@ -22,7 +22,7 @@ export function ManuscriptCard({ item, children }: Props) {
           </span>
         ))}
       </div>
-      <div className="actions">{children}</div>
+      {children ? <div className="actions">{children}</div> : null}
     </article>
   );
 }

@@ -1,5 +1,8 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "../prisma/client";
 import { NotFoundError } from "../errors/AppError";
+import { paginate, skipTake } from "../utils/pagination";
+import type { JournalsListQuery } from "../validators/listQuery";
 
 type JournalInput = {
   name: string;
@@ -8,8 +11,34 @@ type JournalInput = {
   subjectArea: string;
 };
 
-export async function listJournals() {
-  return prisma.journal.findMany({ orderBy: { id: "asc" } });
+export async function listJournals(query: JournalsListQuery) {
+  const { q, subjectArea, sort, order, page, limit } = query;
+
+  const where: Prisma.JournalWhereInput = {
+    ...(subjectArea
+      ? { subjectArea: { equals: subjectArea, mode: "insensitive" } }
+      : {}),
+    ...(q
+      ? {
+          OR: [
+            { name: { contains: q, mode: "insensitive" } },
+            { publisher: { contains: q, mode: "insensitive" } },
+            { subjectArea: { contains: q, mode: "insensitive" } },
+          ],
+        }
+      : {}),
+  };
+
+  const [total, items] = await Promise.all([
+    prisma.journal.count({ where }),
+    prisma.journal.findMany({
+      where,
+      orderBy: { [sort]: order },
+      ...skipTake(page, limit),
+    }),
+  ]);
+
+  return paginate(items, total, page, limit);
 }
 
 export async function getJournalById(id: number) {

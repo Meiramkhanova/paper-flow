@@ -1,10 +1,14 @@
 import { NextFunction, Request, Response } from "express";
+import { getValidatedQuery } from "../middlewares/validate";
 import * as journalsService from "../services/journals.service";
 import * as requirementsService from "../services/requirements.service";
+import type { JournalsListQuery } from "../validators/listQuery";
 
 export async function list(req: Request, res: Response, next: NextFunction) {
   try {
-    const data = await journalsService.listJournals();
+    const data = await journalsService.listJournals(
+      getValidatedQuery<JournalsListQuery>(req),
+    );
     res.status(200).json(data);
   } catch (error) {
     next(error);

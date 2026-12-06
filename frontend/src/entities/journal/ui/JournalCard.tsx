@@ -37,28 +37,32 @@ export function JournalCard({ journal }: Props) {
       <a href={journal.website} target="_blank" rel="noreferrer">
         Website
       </a>
+
       <div className="actions">
         <button className="btn" onClick={toggle}>
           {open ? "Hide requirements" : "Show requirements"}
         </button>
       </div>
 
-      {open &&
-        (error ? (
-          <Alert type="error" text={error} />
-        ) : requirements === null ? (
-          <Spinner />
-        ) : (
-          <ul>
-            {requirements.map((r) => (
-              <li key={r.id}>
-                <strong>{r.title}</strong>{" "}
-                {r.isMandatory ? "(mandatory)" : "(optional)"}
-                <p className="muted">{r.description}</p>
-              </li>
-            ))}
-          </ul>
-        ))}
+      {open && (
+        <div className="card-extra">
+          {error ? (
+            <Alert type="error" text={error} />
+          ) : requirements === null ? (
+            <Spinner />
+          ) : (
+            <ul>
+              {requirements.map((r) => (
+                <li key={r.id}>
+                  <strong>{r.title}</strong>{" "}
+                  {r.isMandatory ? "(mandatory)" : "(optional)"}
+                  <p className="muted">{r.description}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
     </article>
   );
 }

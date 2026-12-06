@@ -11,12 +11,15 @@ export function SubmissionCard({ item, children }: Props) {
     <article className="card">
       <h3>{item.manuscript?.title ?? `Manuscript #${item.manuscriptId}`}</h3>
       <p className="muted">
-        <span className="badge">{item.status}</span>{" "}
         {item.journal?.name ?? `Journal #${item.journalId}`} ·{" "}
         {new Date(item.submittedAt).toLocaleDateString()}
       </p>
-      {item.editorComment && <p>{item.editorComment}</p>}
-      <div className="actions">{children}</div>
+      {item.editorComment && <p className="card-text">{item.editorComment}</p>}
+
+      <div className="card-footer">
+        <span className="badge">{item.status}</span>
+        {children ? <div className="actions">{children}</div> : null}
+      </div>
     </article>
   );
 }

@@ -1,13 +1,21 @@
-import { api } from '@/shared/api/http';
-import type { Manuscript, ManuscriptInput } from '../model/types';
+import { api } from "@/shared/api/http";
+import { toSearchParams, type ListQuery, type Paginated } from "@/shared/api/types";
+import type { Manuscript, ManuscriptInput } from "../model/types";
 
-export const getManuscripts = async () => {
-  const { data } = await api.get<Manuscript[]>('/manuscripts');
+export type ManuscriptsQuery = ListQuery & {
+  language?: string;
+  mine?: boolean;
+};
+
+export const getManuscripts = async (query: ManuscriptsQuery = {}) => {
+  const { data } = await api.get<Paginated<Manuscript>>(
+    `/manuscripts${toSearchParams(query)}`,
+  );
   return data;
 };
 
 export const createManuscript = async (payload: ManuscriptInput) => {
-  const { data } = await api.post<Manuscript>('/manuscripts', payload);
+  const { data } = await api.post<Manuscript>("/manuscripts", payload);
   return data;
 };
 

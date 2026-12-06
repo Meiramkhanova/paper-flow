@@ -7,6 +7,14 @@ type Schemas = {
   query?: ZodTypeAny;
 };
 
+declare global {
+  namespace Express {
+    interface Request {
+      validatedQuery?: unknown;
+    }
+  }
+}
+
 export function validate(schemas: Schemas) {
   return (req: Request, res: Response, next: NextFunction): void => {
     try {
@@ -14,10 +22,10 @@ export function validate(schemas: Schemas) {
         req.body = schemas.body.parse(req.body);
       }
       if (schemas.params) {
-        req.params = schemas.params.parse(req.params) as typeof req.params;
+        Object.assign(req.params, schemas.params.parse(req.params));
       }
       if (schemas.query) {
-        req.query = schemas.query.parse(req.query) as typeof req.query;
+        req.validatedQuery = schemas.query.parse(req.query);
       }
       next();
     } catch (error) {
@@ -34,4 +42,8 @@ export function validate(schemas: Schemas) {
       next(error);
     }
   };
+}
+
+export function getValidatedQuery<T>(req: Request): T {
+  return req.validatedQuery as T;
 }

@@ -17,7 +17,7 @@ export interface Submission {
   status: SubmissionStatus;
   submittedAt: string;
   editorComment: string | null;
-  manuscript?: { title: string };
+  manuscript?: { title: string; researcherId?: number };
   journal?: { name: string };
 }
 

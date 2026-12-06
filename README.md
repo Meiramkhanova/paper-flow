@@ -135,6 +135,8 @@ docker-compose.yml
 
 Все `GET`-маршруты ресурсов публичные. Все `POST`, `PUT`, `PATCH`, `DELETE`, а также `/api/auth/me` и `/api/profile/*` требуют заголовок `Authorization: Bearer <token>`.
 
+**Permissions:** mutate manuscripts/submissions может только владелец (researcher, привязанный к текущему User). Чужие записи → `403 Forbidden`.
+
 ### Auth & Profile
 
 - `POST /api/auth/signup` — регистрация (`username`, `email`, `password`, `fullName`, `institution`) → `201 { token, user }`
@@ -146,6 +148,24 @@ docker-compose.yml
 ### Health
 
 - `GET /api/health` → `200 { "status": "ok", "service": "PaperFlow" }`
+
+### List queries (search / filter / sort / pagination)
+
+Списки journals / manuscripts / submissions возвращают:
+
+```json
+{ "items": [ ... ], "meta": { "total": 42, "page": 1, "limit": 9, "totalPages": 5 } }
+```
+
+Общие query-параметры: `q`, `sort`, `order` (`asc`|`desc`), `page`, `limit` (1–50, default 9).
+
+| Endpoint | Дополнительно |
+|---|---|
+| `GET /api/journals` | `subjectArea`; sort: `id\|name\|publisher\|createdAt` |
+| `GET /api/manuscripts` | `language`, `mine=true` (нужен JWT); sort: `id\|title\|language\|createdAt` |
+| `GET /api/submissions` | `status`, `journalId`, `manuscriptId`, `mine=true` (JWT); sort: `id\|status\|submittedAt\|createdAt` |
+
+На фронте те же параметры пишутся в URL (`?q=...&page=2`) и переживают reload.
 
 ### CRUD-ресурсы
 
@@ -163,3 +183,4 @@ docker-compose.yml
 
 1. Выполни `Auth → POST Login` (или `POST Signup`) — скрипт автоматически сохранит JWT в переменную коллекции `{{token}}`.
 2. Все защищённые запросы (`Profile`, `POST`/`PUT`/`PATCH`/`DELETE`) уже настроены на `Bearer {{token}}`.
+3. Для списков добавь query, например: `GET {{baseUrl}}/journals?q=nature&sort=name&order=asc&page=1&limit=9`.

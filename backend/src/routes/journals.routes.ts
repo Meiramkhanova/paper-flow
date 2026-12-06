@@ -4,11 +4,16 @@ import { authenticate } from '../middlewares/auth';
 import { validate } from '../middlewares/validate';
 import { idParamSchema } from '../validators/common';
 import { createJournalSchema, updateJournalSchema } from '../validators/journals';
+import { journalsListQuerySchema } from '../validators/listQuery';
 import { createRequirementSchema } from '../validators/requirements';
 
 const router = Router();
 
-router.get('/', controller.list);
+router.get(
+  '/',
+  validate({ query: journalsListQuerySchema }),
+  controller.list,
+);
 router.post(
   '/',
   authenticate,

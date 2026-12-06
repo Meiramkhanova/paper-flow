@@ -1,8 +1,15 @@
-import { api } from '@/shared/api/http';
-import type { Journal, JournalRequirement } from '../model/types';
+import { api } from "@/shared/api/http";
+import { toSearchParams, type ListQuery, type Paginated } from "@/shared/api/types";
+import type { Journal, JournalRequirement } from "../model/types";
 
-export const getJournals = async () => {
-  const { data } = await api.get<Journal[]>('/journals');
+export type JournalsQuery = ListQuery & {
+  subjectArea?: string;
+};
+
+export const getJournals = async (query: JournalsQuery = {}) => {
+  const { data } = await api.get<Paginated<Journal>>(
+    `/journals${toSearchParams(query)}`,
+  );
   return data;
 };
 

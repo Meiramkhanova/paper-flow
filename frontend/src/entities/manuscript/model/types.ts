@@ -13,5 +13,5 @@ export interface ManuscriptInput {
   abstract: string;
   keywords: string[];
   language: string;
-  researcherId: number;
+  researcherId?: number;
 }

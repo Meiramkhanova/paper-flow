@@ -10,7 +10,8 @@ export const createManuscriptSchema = z.object({
   researcherId: z
     .number()
     .int()
-    .positive("researcherId must be a positive integer"),
+    .positive("researcherId must be a positive integer")
+    .optional(),
 });
 
 export const updateManuscriptSchema = createManuscriptSchema;
